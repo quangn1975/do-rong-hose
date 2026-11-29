@@ -326,4 +326,11 @@ try:
     st.append(log(f"Tin hieu BOT: phien {D6}, can kiet {'CO' if h6['Cạn kiệt'] == 'x' else 'KHONG'}, {len(dat)} ma ung vien"))
 except Exception as e:
     st.append(log("Tin hieu BOT: LOI, bo qua:", type(e).__name__, str(e)[:150]))
+
+# ---------- 7. BOT Gia tri that (lenh giay, anh Son duyet 29/11/2026) - dung lai px, khong goi them SSI ----------
+try:
+    import bot_gia_tri
+    st.append(log(bot_gia_tri.chay(px, [m for m in vn100 if m in px.columns], t6, OUT)))
+except Exception as e:
+    st.append(log("BOT gia tri: LOI, bo qua:", type(e).__name__, str(e)[:150]))
 ghi_trang_thai("OK")
