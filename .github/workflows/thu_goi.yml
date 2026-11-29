@@ -1,0 +1,8 @@
+name: thu_goi
+# Chi de kiem tra Apps Script "Hen gio GitHub" goi duoc GitHub. Khong lay so, khong ghi tep.
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Goi thanh cong luc $(TZ=Asia/Ho_Chi_Minh date '+%d/%m/%Y %H:%M:%S') gio Viet Nam"
