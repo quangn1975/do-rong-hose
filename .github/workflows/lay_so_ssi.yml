@@ -1,7 +1,7 @@
 name: Lay so SSI hang ngay
 on:
+  # Gio chinh do file Google "Hen gio GitHub" goi (dung gio). Lich duoi chi la du phong, GitHub hay tre nhieu tieng.
   schedule:
-    - cron: "23 8 * * 1-5"    # 15:23 gio Viet Nam, thu 2 - thu 6 (sau khi dong cua)
     - cron: "7 14 * * 1-5"    # 21:07 gio Viet Nam, chay lai de chac co so
   workflow_dispatch:
 permissions:

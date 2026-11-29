@@ -1,9 +1,6 @@
 name: auto33
 on:
-  schedule:
-    - cron: "10 8 * * 1-5"
-    - cron: "40 14 * * 1-5"
-    - cron: "*/20 2-7 * * 1-5"
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
 permissions:
   contents: write

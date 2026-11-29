@@ -1,9 +1,6 @@
 name: So lieu ngay 15 ma chot
 on:
-  schedule:
-    - cron: "12 8 * * 1-5"    # 15:12 gio Viet Nam: so lieu phien vua dong cua
-    - cron: "40 8 * * 1-5"    # 15:40 gio Viet Nam: xep hang RS toan san (khoang 30 phut)
-    - cron: "40 14 * * 1-5"   # 21:40 gio Viet Nam: chay lai so lieu ngay voi RS moi
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
     inputs:
       phan:

@@ -1,7 +1,6 @@
 name: ngay_vn100
 on:
-  schedule:
-    - cron: "0 11 * * 1-5"      # 18:00 gio Viet Nam
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
 permissions:
   contents: write

@@ -1,7 +1,6 @@
 name: ml_lenh_giay
 on:
-  schedule:
-    - cron: "20 11 * * 1-5"     # 18:20 gio Viet Nam (sau khi san dong cua), thu 2 - thu 6
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
 permissions:
   contents: write

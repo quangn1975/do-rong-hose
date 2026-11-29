@@ -2,8 +2,7 @@ name: dong_tien_sang
 # Nguon vnstock 5 (khoi ngoai, tu doanh, lenh mua/ban) chi co so cua phien hom truoc vao sang hom sau.
 # Chay luc 8:30 sang gio VN (thu 3 - thu 7) de lay so phien hom qua, truoc gio mo cua.
 on:
-  schedule:
-    - cron: "30 1 * * 2-6"      # 8:30 sang gio Viet Nam
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
 permissions:
   contents: write

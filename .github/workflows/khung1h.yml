@@ -1,8 +1,6 @@
 name: Khung 1 gio 15 ma chot
 on:
-  schedule:
-    - cron: "5,20,35,50 2-7 * * 1-5"   # 09:05 den 14:50 gio Viet Nam, 15 phut mot lan, thu 2 den thu 6
-    - cron: "5 8 * * 1-5"              # 15:05 gio Viet Nam, sau khi dong cua
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch: {}
 permissions:
   contents: write

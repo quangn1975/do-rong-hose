@@ -1,8 +1,6 @@
 name: Bu khoi ngoai VN100 (buoi sang)
 on:
-  schedule:
-    - cron: "40 23 * * 0-4"   # 06:40 gio Viet Nam, thu 2 - thu 6 (truoc gio mo cua)
-    - cron: "10 3 * * 1-5"    # 10:10 gio Viet Nam: thu lai; da du so thi thoat ngay, khong goi SSI
+  # Lich hen gio cu da bo (GitHub tre 3-11 tieng). Nay do file Google "Hen gio GitHub" goi dung gio.
   workflow_dispatch:
 permissions:
   contents: write
