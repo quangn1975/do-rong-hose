@@ -1,2 +1,2 @@
-da_xu_ly=2026-12-01
+da_xu_ly=2026-12-02
 can_kiet_phien_D=KHONG
