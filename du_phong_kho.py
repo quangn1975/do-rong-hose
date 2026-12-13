@@ -69,21 +69,23 @@ def gs():
 def ghi_tab(ten_tab, dong_moi, ngay, moc):
     """Thay cac dong (ngay, moc) cu bang dong_moi; giu SO_PHIEN_GIU ngay gan nhat; phien moi o tren."""
     tab = gs().open_by_key(FILE8).worksheet(ten_tab)
-    cu = tab.get_all_values()
-    tieu_de, du_lieu = cu[0], [d for d in cu[1:] if any(d)]
+    # File 8 dung dinh dang Viet Nam: ghi RAW (giu kieu so) va doc UNFORMATTED de "6.61" khong thanh ngay/chu
+    cu = tab.get_all_values(value_render_option="UNFORMATTED_VALUE")
+    tieu_de, du_lieu = cu[0], [d for d in cu[1:] if any(o not in ("", None) for o in d)]
     so_cot = len([c for c in tieu_de if c])
-    giu = [d[:so_cot] for d in du_lieu if not (d[0] == ngay and d[so_cot - 1] == moc)]
-    tat_ca = [[str(o) if o is not None else "" for o in d] for d in dong_moi] + giu
-    cac_ngay = sorted({d[0] for d in tat_ca}, reverse=True)[:SO_PHIEN_GIU]
-    tat_ca = [d for d in tat_ca if d[0] in cac_ngay]
+    du_lieu = [(list(d) + [""] * so_cot)[:so_cot] for d in du_lieu]
+    giu = [d for d in du_lieu if not (str(d[0]) == ngay and d[so_cot - 1] == moc)]
+    tat_ca = [["" if o is None else o for o in d] for d in dong_moi] + giu
+    cac_ngay = sorted({str(d[0]) for d in tat_ca}, reverse=True)[:SO_PHIEN_GIU]
+    tat_ca = [d for d in tat_ca if str(d[0]) in cac_ngay]
     thu_tu = {"Đóng cửa": 0, "14:30": 1, "11:30": 2}
-    tat_ca.sort(key=lambda d: (d[0], -thu_tu.get(d[so_cot - 1], 3)), reverse=True)
+    tat_ca.sort(key=lambda d: (str(d[0]), -thu_tu.get(d[so_cot - 1], 3)), reverse=True)
     trang = max(0, len(du_lieu) - len(tat_ca))
     vung = tat_ca + [[""] * so_cot for _ in range(trang)]
     if tab.row_count < len(vung) + 1:
         tab.add_rows(len(vung) + 1 - tab.row_count)
     if vung:
-        tab.update(vung, "A2", value_input_option="USER_ENTERED")
+        tab.update(vung, "A2", value_input_option="RAW")
     time.sleep(2)
     return len(dong_moi)
 
@@ -92,7 +94,7 @@ def nhat_ky(viec, ket_qua, bu=""):
     try:
         tab = gs().open_by_key(FILE8).worksheet("Nhật ký chạy")
         tab.insert_row([NOW.strftime("%Y-%m-%d"), NOW.strftime("%H:%M"), viec, ket_qua, bu], 2,
-                       value_input_option="USER_ENTERED")
+                       value_input_option="RAW")
     except Exception as e:
         log("khong ghi duoc nhat ky:", type(e).__name__, str(e)[:200])
 
@@ -243,10 +245,11 @@ def viec_lay():
         if ma:
             rong.append([ngay] + do_rong([x for x in ds if x.get("stockSymbol") in ma], ro) + [moc])
     cs = []
-    try:
-        cs = [d + [moc] for d in chi_so(ngay)]
-    except Exception as e:
-        log("SSI API loi, bo qua chi so:", type(e).__name__, str(e)[:150])
+    if moc == "Đóng cửa":   # chi goi SSI sau dong cua, tranh khung gio BOT cu dang dung SSI
+        try:
+            cs = [d + [moc] for d in chi_so(ngay)]
+        except Exception as e:
+            log("SSI API loi, bo qua chi so:", type(e).__name__, str(e)[:150])
     n = {"Giá cổ phiếu": ghi_tab("Giá cổ phiếu", gia, ngay, moc), "Khối ngoại": ghi_tab("Khối ngoại", kn, ngay, moc),
          "Độ rộng sàn": ghi_tab("Độ rộng sàn", rong, ngay, moc)}
     if cs:
@@ -263,18 +266,30 @@ def viec_kiem_tra():
     ngay_so = max(str(x.get("tradingDate", "")) for x in ds)
     if f"{ngay_so[:4]}-{ngay_so[4:6]}-{ngay_so[6:8]}" != hom_nay:
         return log("Hom nay khong co phien, khong kiem tra")
+    # Bao dam file 8 da co so dong cua hom nay (lam moc so sanh)
+    cs8 = gs().open_by_key(FILE8).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
+    if not any(str(d[0]) == hom_nay and d[-1] == "Đóng cửa" for d in cs8[1:] if d):
+        viec_lay()
+        cs8 = gs().open_by_key(FILE8).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
+    vni8 = [so(d[5]) for d in cs8[1:] if d and str(d[0]) == hom_nay and d[1] == "VN-Index" and d[-1] == "Đóng cửa"]
     thieu = []
-    for ma_file, tab, ten in ((FILE1, "Giá cổ phiếu", "giá"), (FILE2, "Khối ngoại", "khối ngoại"), (FILE3, "Độ rộng sàn", "độ rộng")):
+    # Gia: phai co >= 1000 ma hom nay; Chi so: VN-Index dong cua cua kho phai khop so chot (kho chep ca trong phien nen chi co ngay chua du)
+    for ma_file, tab, ten, toi_thieu in ((FILE1, "Giá cổ phiếu", "giá", 1000), (FILE2, "Khối ngoại", "khối ngoại", 300),
+                                         (FILE3, "Độ rộng sàn", "độ rộng", 3)):
         try:
             cot = gs().open_by_key(ma_file).worksheet(tab).col_values(1)
-            if hom_nay not in cot:
-                thieu.append(ten)
+            if cot.count(hom_nay) < toi_thieu:
+                thieu.append(f"{ten} ({cot.count(hom_nay)} dòng)")
         except Exception as e:
             thieu.append(f"{ten} (không đọc được: {type(e).__name__})")
         time.sleep(2)
-    co8 = hom_nay in gs().open_by_key(FILE8).worksheet("Giá cổ phiếu").col_values(1)
-    if not co8:
-        viec_lay()
+    try:
+        cs1 = gs().open_by_key(FILE1).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
+        vni1 = [so(d[5]) for d in cs1[1:] if d and str(d[0]) == hom_nay and d[1] == "VN-Index"]
+        if vni8 and vni8[0] is not None and (not vni1 or vni1[0] is None or abs(vni1[0] - vni8[0]) > 0.05):
+            thieu.append(f"chỉ số chưa chốt (kho {vni1[0] if vni1 else 'trống'}, chốt {vni8[0]})")
+    except Exception as e:
+        thieu.append(f"chỉ số (không đọc được: {type(e).__name__})")
     if thieu:
         nd = f"Kho chưa có số {hom_nay}: {', '.join(thieu)}. Bản dự phòng đã nằm trong file 8; máy BOT bật lại sẽ tự bù."
         nhat_ky("Kiểm tra 17:00", log(nd), "Chờ máy BOT bù")

@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "32 4 * * 1-5"    # 11:32 gio VN
     - cron: "32 7 * * 1-5"    # 14:32 gio VN
-    - cron: "20 8 * * 1-5"    # 15:20 gio VN, so dong cua
+    - cron: "50 8 * * 1-5"    # 15:50 gio VN, so dong cua (sau khung SSI cua BOT cu)
     - cron: "5 10 * * 1-5"    # 17:05 gio VN, kiem tra kho
   workflow_dispatch:
     inputs:
