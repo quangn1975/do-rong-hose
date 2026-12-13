@@ -273,8 +273,8 @@ def viec_kiem_tra():
         cs8 = gs().open_by_key(FILE8).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
     vni8 = [so(d[5]) for d in cs8[1:] if d and str(d[0]) == hom_nay and d[1] == "VN-Index" and d[-1] == "Đóng cửa"]
     thieu = []
-    # Gia: phai co >= 1000 ma hom nay; Chi so: VN-Index dong cua cua kho phai khop so chot (kho chep ca trong phien nen chi co ngay chua du)
-    for ma_file, tab, ten, toi_thieu in ((FILE1, "Giá cổ phiếu", "giá", 1000), (FILE2, "Khối ngoại", "khối ngoại", 300),
+    # Gia: phai co >= 600 ma hom nay (kho chi giu ma co giao dich, 800-930 ma/phien), khoi ngoai >= 200; Chi so: VN-Index dong cua cua kho phai khop so chot (kho chep ca trong phien nen chi co ngay chua du)
+    for ma_file, tab, ten, toi_thieu in ((FILE1, "Giá cổ phiếu", "giá", 600), (FILE2, "Khối ngoại", "khối ngoại", 200),
                                          (FILE3, "Độ rộng sàn", "độ rộng", 3)):
         try:
             cot = gs().open_by_key(ma_file).worksheet(tab).col_values(1)
