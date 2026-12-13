@@ -1,0 +1,40 @@
+name: Du phong kho (file 8)
+# Lay so ca thi truong tu iBoard SSI ghi vao file Google "8. Du phong GitHub"; ~17:00 kiem tra kho thieu so thi bao.
+# GitHub hen gio hay tre; muon dung gio thi them vao file Google "Hen gio GitHub" (viec: du_phong_kho.yml, input viec=lay|kiem_tra).
+on:
+  schedule:
+    - cron: "32 4 * * 1-5"    # 11:32 gio VN
+    - cron: "32 7 * * 1-5"    # 14:32 gio VN
+    - cron: "20 8 * * 1-5"    # 15:20 gio VN, so dong cua
+    - cron: "5 10 * * 1-5"    # 17:05 gio VN, kiem tra kho
+  workflow_dispatch:
+    inputs:
+      viec:
+        description: "lay hoac kiem_tra"
+        default: "lay"
+permissions:
+  contents: read
+concurrency:
+  group: du-phong-kho
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q requests gspread google-auth
+      - name: Chay
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SSI_API_KEY: ${{ secrets.SSI_API_KEY }}
+          SSI_API_SECRET: ${{ secrets.SSI_API_SECRET }}
+        run: |
+          VIEC="${{ github.event.inputs.viec }}"
+          if [ -z "$VIEC" ]; then
+            if [ "${{ github.event.schedule }}" = "5 10 * * 1-5" ]; then VIEC=kiem_tra; else VIEC=lay; fi
+          fi
+          python du_phong_kho.py "$VIEC"
