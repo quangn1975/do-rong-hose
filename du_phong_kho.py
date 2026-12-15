@@ -21,7 +21,7 @@ FILE3 = "1-jfweRQXbmIZH-gHflBhPZWqPvUrpT4_PMcPWg83hjw"
 SO_PHIEN_GIU = int(os.getenv("SO_PHIEN_GIU", "10"))
 SAN = {"hose": "HOSE", "hnx": "HNX", "upcom": "UPCoM"}
 CHI_SO = [("VNINDEX", "VN-Index"), ("VN30", "VN30"), ("VN100", "VN100"), ("HNXINDEX", "HNX-Index"),
-          ("HNXUPCOMINDEX", "UPCoM-Index"), ("VNMIDCAP", "VNMidcap"), ("VNSML", "VNSmallcap")]
+          ("HNXUPCOMINDEX", "UPCoM-Index"), ("VNMIDCAP", "VNMidcap"), ("VNSMALLCAP", "VNSmallcap")]
 KHOA = [v for v in (os.getenv(k, "") for k in ("SSI_API_KEY", "SSI_API_SECRET", "NTFY_TOPIC")) if v]
 
 
@@ -161,6 +161,26 @@ def ssi_get(path, **params):
     return (j.get("data") if isinstance(j, dict) else j) or []
 
 
+def khop_chi_so(ma, ngay, dong):
+    """KL/GT KHOP LENH cua chi so tu indexSummary (giong kho nhom 1: totalMatch, totalMatchValue).
+    indexSummary chi tra phien moi nhat -> chi nhan khi indexValue trung diem dong cua ohlc cua ngay."""
+    try:
+        d = ngay.replace("-", "/")
+        r = ssi_get("indexSummary", index=ma, **{"from": d, "to": d})
+        r = r if isinstance(r, list) else [r]
+        for x in r:
+            td = str(x.get("tradingDate") or "")[:10].replace("/", "-")
+            if td and td != ngay:
+                continue
+            if dong is None or so(x.get("indexValue")) is None or abs(so(x.get("indexValue")) - dong) > 0.05:
+                continue
+            return so(x.get("totalMatch")), so(x.get("totalMatchValue"))
+        log("chi so", ma, "indexSummary khong khop ngay", ngay, "-> bo trong KL/GT")
+    except Exception as e:
+        log("loi indexSummary", ma, type(e).__name__, str(e)[:150])
+    return None, None
+
+
 def chi_so(ngay):
     """OHLC + KL + GT cua 7 chi so (SSI API v3). Loi chi so nao thi bo qua chi so do."""
     tu = (datetime.strptime(ngay, "%Y-%m-%d") - timedelta(days=12)).strftime("%Y/%m/%d")
@@ -179,9 +199,9 @@ def chi_so(ngay):
             truoc = [x for x in r if str(x.get("tradingDate"))[:10].replace("/", "-") < ngay]
             dong, dong_truoc = so(h.get("close")), so(truoc[-1].get("close")) if truoc else None
             pct = (dong / dong_truoc - 1) * 100 if dong and dong_truoc else None
-            gt = so(h.get("value"))
+            kl, gt = khop_chi_so(ma, ngay, dong)
             kq.append([ngay, ten, tron(so(h.get("open")), 2), tron(so(h.get("high")), 2), tron(so(h.get("low")), 2),
-                       tron(dong, 2), tron(pct, 2), tron(so(h.get("volume")), 0), tron(gt / 1e9 if gt else None, 2)])
+                       tron(dong, 2), tron(pct, 2), tron(kl, 0), tron(gt / 1e9 if gt else None, 2)])
         except Exception as e:
             log("loi chi so", ma, type(e).__name__, str(e)[:150])
     return kq
