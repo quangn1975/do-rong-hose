@@ -7,6 +7,11 @@ on:
     - cron: "32 7 * * 1-5"    # 14:32 gio VN
     - cron: "50 8 * * 1-5"    # 15:50 gio VN, so dong cua (sau khung SSI cua BOT cu)
     - cron: "5 10 * * 1-5"    # 17:05 gio VN, kiem tra kho
+  # Dung gio: chay ngay sau "Lay so SSI hang ngay" do Google "Hen gio GitHub" goi luc 15:23 va 21:07.
+  # 15:2x -> lay so dong cua; 21:0x -> kiem tra kho (cron 17:05 hay bi bo/tre).
+  workflow_run:
+    workflows: ["Lay so SSI hang ngay"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       viec:
@@ -19,6 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,5 +42,6 @@ jobs:
           VIEC="${{ github.event.inputs.viec }}"
           if [ -z "$VIEC" ]; then
             if [ "${{ github.event.schedule }}" = "5 10 * * 1-5" ]; then VIEC=kiem_tra; else VIEC=lay; fi
+            if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$(TZ=Asia/Ho_Chi_Minh date +%H)" -ge 18 ]; then VIEC=kiem_tra; fi
           fi
           python du_phong_kho.py "$VIEC"
