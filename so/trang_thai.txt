@@ -1,7 +1,7 @@
-Lan chay: 15/12/2026 21:08 (gio VN)
+Lan chay: 16/12/2026 13:56 (gio VN)
 Ket qua: OK
 Danh sach: HOSE 412 ma, VN30 30, VN100 100
-Gia: 412/412 ma, 517 phien (2024-11-15 -> 2026-12-15), 0 ma loi, 183 giay
+Gia: 412/412 ma, 516 phien (2024-11-18 -> 2026-12-15), 0 ma loi, 132 giay
 Ro dong tien: 270 dong, phien moi nhat 2026-12-15
 Do rong: 300 phien, moi nhat 2026-12-15
 VN100 chi tiet: 100/100 ma, 2000 dong, phien moi nhat 2026-12-15, 0 ma loi
