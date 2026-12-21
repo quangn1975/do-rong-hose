@@ -1,4 +1,4 @@
-BOT_TIN_HIEU ngay=2026-12-21 (lap luc 21/12/2026 15:28 gio VN)
+BOT_TIN_HIEU ngay=2026-12-21 (lap luc 21/12/2026 21:08 gio VN)
 VNINDEX=1618.66 MA200=1768.2 tren_MA200=KHONG
 pct_ma_HOSE_giam=74.9 KL_so_TB5=1.2 CAN_KIET=KHONG DE_TRU=KHONG
 phien_can_kiet_gan_nhat=2026-12-03 (cach 12 phien)
