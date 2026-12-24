@@ -108,9 +108,16 @@ def iboard():
     """3 lan goi cho ca 3 san. Tra ve danh sach dong co phieu (dict)."""
     tat_ca = []
     for san in SAN:
-        r = requests.get(f"https://iboard-query.ssi.com.vn/stock/exchange/{san}", headers=H_IBOARD, timeout=30)
-        r.raise_for_status()
-        d = r.json()
+        try:
+            r = requests.get(f"https://iboard-query.ssi.com.vn/stock/exchange/{san}", headers=H_IBOARD, timeout=30)
+            r.raise_for_status()
+            d = r.json()
+        except Exception as e:
+            # Tu 28/12/2026 co phieu HNX chuyen sang HOSE: san HNX co the trong/loi, khong lam hong ca luot
+            if san == "hnx":
+                log("iBoard HNX loi/trong, bo qua:", type(e).__name__)
+                continue
+            raise
         d = d.get("data", d) if isinstance(d, dict) else d
         for x in d or []:
             if str(x.get("stockType", "")).lower() == "s":
@@ -196,6 +203,10 @@ def chi_so(ngay):
                 log("chi so", ma, "chua co so ngay", ngay)
                 continue
             h = hom[-1]
+            if not (so(h.get("volume")) or 0) > 0:
+                # Chi so ngung tinh (vd HNX-Index sau khi HNX chuyen HOSE 28/12/2026): khong ghi dong KL 0, gia lap
+                log("chi so", ma, "KL 0 ngay", ngay, "-> bo qua")
+                continue
             truoc = [x for x in r if str(x.get("tradingDate"))[:10].replace("/", "-") < ngay]
             dong, dong_truoc = so(h.get("close")), so(truoc[-1].get("close")) if truoc else None
             pct = (dong / dong_truoc - 1) * 100 if dong and dong_truoc else None
@@ -259,7 +270,9 @@ def viec_lay():
         if bm or bb:
             kn.append([ngay, x.get("stockSymbol"), int(bm), int(bb), tron(gm, 3), tron(gb, 3), tron(gm - gb, 3), "", moc])
     kn.sort(key=lambda d: -abs(d[6]))
-    rong = [[ngay] + do_rong([x for x in ds if x["_san"] == s], s) + [moc] for s in SAN.values()]
+    # Chi tinh san con co phieu giao dich (HNX co the khong con co phieu tu 28/12/2026)
+    rong = [[ngay] + do_rong(c, s) + [moc] for s in SAN.values()
+            for c in [[x for x in ds if x["_san"] == s]] if len(c) >= 20]
     for ro in ("VN30", "VN100"):
         ma = ro_iboard(ro)
         if ma:
@@ -295,7 +308,7 @@ def viec_kiem_tra():
     thieu = []
     # Gia: phai co >= 600 ma hom nay (kho chi giu ma co giao dich, 800-930 ma/phien), khoi ngoai >= 200; Chi so: VN-Index dong cua cua kho phai khop so chot (kho chep ca trong phien nen chi co ngay chua du)
     for ma_file, tab, ten, toi_thieu in ((FILE1, "Giá cổ phiếu", "giá", 600), (FILE2, "Khối ngoại", "khối ngoại", 200),
-                                         (FILE3, "Độ rộng sàn", "độ rộng", 3)):
+                                         (FILE3, "Độ rộng sàn", "độ rộng", 2)):  # HOSE + UPCoM (HNX co the khong con tu 28/12/2026)
         try:
             cot = gs().open_by_key(ma_file).worksheet(tab).col_values(1)
             if cot.count(hom_nay) < toi_thieu:
