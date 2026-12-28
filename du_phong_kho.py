@@ -162,7 +162,12 @@ def ssi():
 
 def ssi_get(path, **params):
     time.sleep(1.1)
-    r = requests.get("https://api.ssi.com.vn/api/v3/data/" + path, headers=ssi(), params=params, timeout=30)
+    for cho in (5, 15, 60, None):   # 429: SSI dang chan vi luot "Lay so SSI" vua chay cung khoa -> cho roi thu lai
+        r = requests.get("https://api.ssi.com.vn/api/v3/data/" + path, headers=ssi(), params=params, timeout=30)
+        if r.status_code != 429 or cho is None:
+            break
+        log("SSI 429, cho", cho, "giay")
+        time.sleep(cho)
     r.raise_for_status()
     j = r.json()
     return (j.get("data") if isinstance(j, dict) else j) or []
@@ -301,7 +306,9 @@ def viec_kiem_tra():
         return log("Hom nay khong co phien, khong kiem tra")
     # Bao dam file 8 da co so dong cua hom nay (lam moc so sanh)
     cs8 = gs().open_by_key(FILE8).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
-    if not any(str(d[0]) == hom_nay and d[-1] == "Đóng cửa" for d in cs8[1:] if d):
+    hn8 = [d for d in cs8[1:] if d and str(d[0]) == hom_nay and d[-1] == "Đóng cửa"]
+    # Luot 15:2x hay thieu: indexSummary chua chot (KL/GT trong) hoac SSI 429 (thieu chi so) -> toi lay lai
+    if len(hn8) < 6 or any(len(d) < 9 or d[7] in ("", None) for d in hn8):
         viec_lay()
         cs8 = gs().open_by_key(FILE8).worksheet("Chỉ số").get_all_values(value_render_option="UNFORMATTED_VALUE")
     vni8 = [so(d[5]) for d in cs8[1:] if d and str(d[0]) == hom_nay and d[1] == "VN-Index" and d[-1] == "Đóng cửa"]
