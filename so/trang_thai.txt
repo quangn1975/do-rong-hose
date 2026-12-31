@@ -1,10 +1,3 @@
-Lan chay: 31/12/2026 03:40 (gio VN)
-Ket qua: OK
-Danh sach: HOSE 711 ma, VN30 30, VN100 100
-Gia: 711/711 ma, 517 phien (2024-12-02 -> 2026-12-30), 0 ma loi, 268 giay
-Ro dong tien: 270 dong, phien moi nhat 2026-12-30
-Do rong: 300 phien, moi nhat 2026-12-30
-VN100 chi tiet: 100/100 ma, 2000 dong, phien moi nhat 2026-12-30, 0 ma loi
-Trong phien cong don: da co den 2026-12-30, khong goi them
-Tin hieu BOT: phien 2026-12-30, can kiet KHONG, 5 ma ung vien
-BOT gia tri: xu ly 0 phien den 2026-12-30, 15 dong lenh giay
+Lan chay: 31/12/2026 15:28 (gio VN)
+Ket qua: HONG - khong lay duoc danh sach
+LOI danh sach: KeyError 'symbol'
